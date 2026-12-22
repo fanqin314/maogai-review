@@ -116,16 +116,15 @@ body{
 .hook b{color:var(--ink);font-weight:800}
 .qline{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center;margin-top:.52rem;padding-top:.48rem;border-top:1px dashed var(--rule);padding-bottom:.22rem}
 .qlabel{font-size:.74rem;font-weight:800;color:color-mix(in srgb,var(--mc) 72%,var(--ink));opacity:.85;margin-right:.02rem;white-space:nowrap}
-.qchip{position:relative;display:inline-flex;align-items:center;font-family:var(--mono);font-size:.78rem;font-weight:800;line-height:1.2;color:color-mix(in srgb,var(--mc) 78%,var(--ink));background:color-mix(in srgb,var(--mc) 10%,#fff);border:1px solid color-mix(in srgb,var(--mc) 26%,#fff);border-radius:11px 11px 11px 3px;padding:.26rem .55rem;cursor:pointer;box-shadow:0 1px 0 color-mix(in srgb,var(--mc) 13%,#fff);transition:transform .15s,background .15s,color .15s}
+.qchip{position:relative;display:inline-flex;align-items:center;font-family:var(--mono);font-size:.78rem;font-weight:800;line-height:1.2;color:color-mix(in srgb,var(--mc) 78%,var(--ink));background:color-mix(in srgb,var(--mc) 10%,#fff);border:1px solid color-mix(in srgb,var(--mc) 26%,#fff);border-radius:11px 11px 11px 3px;padding:.26rem .55rem;cursor:pointer;transition:background .15s,color .15s}
 .qchip::before{content:"";position:absolute;left:7px;bottom:-4px;width:7px;height:7px;background:color-mix(in srgb,var(--mc) 10%,#fff);border-right:1px solid color-mix(in srgb,var(--mc) 26%,#fff);border-bottom:1px solid color-mix(in srgb,var(--mc) 26%,#fff);transform:rotate(45deg);border-radius:0 0 2px 0}
-.qchip:active{transform:translateY(1px)}
-.qchip:hover{background:var(--ac-deep);color:#fff;border-color:transparent;transform:translateY(-1px)}
+.qchip:hover{background:var(--ac-deep);color:#fff;border-color:transparent}
 .qchip:hover::before{background:var(--ac-deep);border-color:transparent}
-/* 得分点后的悬浮原题气泡 */
+/* 得分点后的平面原题气泡 */
 .qpts{display:inline-flex;flex-wrap:wrap;gap:.3rem;vertical-align:middle;margin-left:.38rem}
-.pt .qchip{font-size:.73rem;line-height:1.1;padding:.18rem .48rem;margin:.06rem 0 .18rem;border-radius:5px 12px 12px 12px;background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--mc) 12%,#fff));box-shadow:0 4px 9px color-mix(in srgb,var(--mc) 28%,transparent),0 1px 2px color-mix(in srgb,var(--mc) 18%,transparent),inset 0 1px 0 rgba(255,255,255,.9);transform:translateY(-1px)}
+.pt .qchip{font-size:.73rem;line-height:1.1;padding:.18rem .48rem;margin:.06rem 0 .18rem;border-radius:5px 12px 12px 12px;background:color-mix(in srgb,var(--mc) 10%,#fff)}
 .pt .qchip::before{left:-4px;top:50%;bottom:auto;width:0;height:0;margin-top:-3px;background:none;border:3px solid transparent;border-right:4px solid color-mix(in srgb,var(--mc) 20%,#fff);transform:none;border-radius:0}
-.pt .qchip:hover{transform:translateY(-2px);box-shadow:0 5px 12px color-mix(in srgb,var(--ac-deep) 34%,transparent)}
+.pt .qchip:hover{background:var(--ac-deep);color:#fff;border-color:transparent}
 .pt .qchip:hover::before{border-color:transparent;border-right-color:var(--ac-deep)}
 
 /* ===== 速查页 ===== */
