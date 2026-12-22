@@ -394,6 +394,7 @@ function renderKp(){
 }
 function goLook(n){
   switchTab('look');
+  mainEl.scrollTop=0;
   showMod('all');
   var el=document.getElementById('lrow-'+n);
   if(el){el.classList.add('open');el.scrollIntoView({block:'center',behavior:'smooth'});
@@ -495,11 +496,15 @@ function syncStatus(){
 }
 
 /* ===== 切换 ===== */
+var curView='kp',scrollMemo={};
+var mainEl=document.querySelector('.main');
 function switchTab(v){
+  if(curView)scrollMemo[curView]=mainEl.scrollTop;
   document.querySelectorAll('.view').forEach(function(el){el.classList.remove('active')});
   document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)});
   document.getElementById('v-'+v).classList.add('active');
-  document.querySelector('.main').scrollTop=0;
+  curView=v;
+  mainEl.scrollTop=scrollMemo[v]||0;
 }
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){switchTab(b.getAttribute('data-v'))}});
 document.getElementById('expandAll').onclick=function(){
