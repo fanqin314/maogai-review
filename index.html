@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FCFCFB">
+<title>毛概 · 简答题知识点手册</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;font-family:inherit}
+:root{
+  --ink:#20242A;--ink-2:#4A5058;--paper:#E7E9E7;--paper-2:#FCFCFB;--card:#FFFFFF;
+  --rule:rgba(32,36,42,.09);--rule-2:rgba(32,36,42,.17);
+  --soft:0 1px 2px rgba(32,36,42,.05),0 8px 20px -10px rgba(32,36,42,.18);
+  --soft-lg:0 2px 6px rgba(32,36,42,.05),0 26px 60px -24px rgba(32,36,42,.34);
+  --ac:#5F7F86;--ac-deep:color-mix(in srgb,var(--ac) 32%,var(--ink));
+  --red:#B4555C;--red-bg:#FBEFEF;--green:#5E8368;--green-bg:#EDF3EE;
+  --amber:#9A7734;--amber-bg:#FAF3E4;
+  --sans:'Helvetica Neue','PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'Courier New',monospace;
+}
+body{
+  background:radial-gradient(1100px 640px at 18% -12%,#fff 0%,transparent 62%),
+             radial-gradient(900px 620px at 92% 112%,#E8ECEB 0%,transparent 66%),var(--paper);
+  color:var(--ink);font-family:var(--sans);min-height:100vh;
+  display:flex;justify-content:center;align-items:center;position:relative;
+}
+.blobs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.34}
+.blob.b1{width:360px;height:360px;background:#DCE7E7;top:-140px;left:-140px}
+.blob.b2{width:340px;height:340px;background:#E3E6EA;bottom:-130px;right:-130px}
+.blob.b3{width:260px;height:260px;background:#E6EBE9;top:44%;left:58%}
+.app{position:relative;z-index:1;max-width:520px;width:100%;height:100vh;height:100dvh;
+  background:var(--paper-2);border-left:1px solid var(--rule);border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:560px){body{padding:18px 0}.app{height:min(940px,calc(100dvh - 36px));border:1px solid var(--rule);border-radius:34px;box-shadow:var(--soft-lg)}}
+/* ===== 顶部 ===== */
+.hero{position:relative;flex-shrink:0;padding:calc(.6rem + env(safe-area-inset-top,0px)) 1.05rem .62rem;background:var(--paper-2);border-bottom:1px solid var(--rule);z-index:2}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.hero h1{font-size:1rem;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:.32rem;flex-wrap:wrap}
+.hero h1 .logo{font-size:1.08rem;line-height:1}
+.hero h1 small{flex-basis:100%;font-size:.62rem;font-weight:600;color:var(--ac-deep);letter-spacing:0;margin-top:.16rem}
+.hero-step{font-family:var(--mono);font-size:.6rem;color:var(--ink-2);white-space:nowrap;background:var(--paper);border-radius:99px;padding:.2rem .5rem}
+.hero-bar{display:flex;align-items:center;gap:.5rem;margin-top:.5rem}
+.hero-track{flex:1;height:5px;border-radius:5px;background:var(--paper);overflow:hidden}
+.hero-fill{height:100%;width:0;background:var(--ac-deep);border-radius:5px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+.hero-num{font-family:var(--mono);font-size:.6rem;color:var(--ac-deep);font-weight:700}
+.main{flex:1;min-height:0;overflow-y:auto;padding:.7rem .8rem 1.3rem;overscroll-behavior:contain;scrollbar-width:thin}
+.view{display:none}.view.active{display:block}
+
+/* ===== 通用标签 ===== */
+.tag{display:inline-flex;align-items:center;gap:.16rem;font-size:.57rem;font-weight:800;line-height:1;border-radius:99px;padding:.24rem .44rem;background:var(--paper);color:var(--ink-2);white-space:nowrap}
+.tag.mod{background:color-mix(in srgb,var(--mc) 11%,#fff);color:color-mix(in srgb,var(--mc) 78%,var(--ink));border:1px solid color-mix(in srgb,var(--mc) 20%,#fff)}
+.tag.cnt{font-family:var(--mono);background:var(--paper);color:var(--ink-2);font-weight:700}
+.tag.st{display:none}
+.tag.st.ok{display:inline-flex;background:var(--green-bg);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 24%,#fff)}
+.tag.st.no{display:inline-flex;background:var(--amber-bg);color:var(--amber);border:1px solid rgba(169,132,63,.24)}
+
+/* ===== 提示条 / 工具条 ===== */
+.notice{font-size:.71rem;line-height:1.65;color:var(--amber);background:var(--amber-bg);border:1px solid rgba(169,132,63,.2);border-radius:12px;padding:.58rem .7rem;margin-bottom:.7rem;display:flex;gap:.42rem}
+.notice .ni{flex-shrink:0;font-size:.85rem;line-height:1.2}
+.notice b{color:var(--ink)}
+.toolbar{display:flex;align-items:center;gap:.4rem;margin-bottom:.65rem}
+.tbtn{font-size:.62rem;font-weight:700;color:var(--ac-deep);background:var(--card);border:1px solid var(--rule-2);border-radius:99px;padding:.31rem .66rem;cursor:pointer}
+.tbtn:active{transform:scale(.97)}
+.tip{font-size:.58rem;color:var(--ink-2);opacity:.62;margin-left:auto}
+
+/* ===== 考点卡 ===== */
+.kp{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:15px;padding:.75rem .78rem .75rem .9rem;box-shadow:var(--soft);margin-bottom:.6rem;overflow:hidden}
+.kp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mc);opacity:.8}
+.kp-head{display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;user-select:none}
+.kp-emoji{flex-shrink:0;width:2.05rem;height:2.05rem;border-radius:11px;display:grid;place-items:center;font-size:1.02rem;line-height:1;background:color-mix(in srgb,var(--mc) 11%,#fff);border:1px solid color-mix(in srgb,var(--mc) 18%,#fff)}
+.kp-main{flex:1;min-width:0}
+.kp-title{font-size:.84rem;font-weight:800;line-height:1.45;color:var(--ink);letter-spacing:-.01em}
+.kp-tags{display:flex;flex-wrap:wrap;gap:.26rem;margin-top:.3rem;align-items:center}
+.chev{flex-shrink:0;width:1.35rem;height:1.35rem;display:grid;place-items:center;color:var(--ink-2);opacity:.45;transition:transform .25s,opacity .25s;margin-top:.15rem}
+.kp.open .chev{transform:rotate(180deg);opacity:.9;color:var(--mc)}
+/* 关键词串 */
+.kws{display:flex;flex-wrap:wrap;gap:.26rem;margin-top:.55rem}
+.kp.open .kws{display:none}
+.kw{display:inline-flex;align-items:center;gap:.24rem;font-size:.63rem;font-weight:700;line-height:1.2;color:color-mix(in srgb,var(--mc) 76%,var(--ink));background:color-mix(in srgb,var(--mc) 8%,#fff);border:1px solid color-mix(in srgb,var(--mc) 17%,#fff);border-radius:7px;padding:.26rem .42rem;max-width:100%}
+.kw i{font-style:normal;font-family:var(--mono);font-size:.5rem;font-weight:800;opacity:.55}
+/* 展开体 */
+.kp-body{display:none;margin-top:.55rem;padding-top:.5rem;border-top:1px solid var(--rule)}
+.kp.open .kp-body{display:block}
+.ask{display:flex;gap:.38rem;background:var(--paper-2);border-left:3px solid var(--mc);border-radius:0 9px 9px 0;padding:.4rem .52rem;margin-bottom:.4rem}
+.ask .ai{flex-shrink:0;font-size:.78rem;line-height:1.3}
+.ask b{display:block;font-size:.57rem;color:color-mix(in srgb,var(--mc) 78%,var(--ink));letter-spacing:.02em;margin-bottom:.12rem}
+.ask span.txt{font-size:.7rem;line-height:1.6;color:var(--ink-2)}
+.pt{display:flex;gap:.42rem;padding:.44rem 0;border-bottom:1px dashed var(--rule)}
+.pt:last-child{border-bottom:0;padding-bottom:.1rem}
+.pt-n{flex-shrink:0;width:1.15rem;height:1.15rem;border-radius:50%;background:color-mix(in srgb,var(--mc) 12%,#fff);color:color-mix(in srgb,var(--mc) 82%,var(--ink));font-family:var(--mono);font-size:.55rem;font-weight:800;display:grid;place-items:center;margin-top:.16rem}
+.pt-c{flex:1;min-width:0}
+.pt-k{display:inline;font-size:.7rem;font-weight:800;color:color-mix(in srgb,var(--mc) 82%,var(--ink))}
+.pt-k::after{content:"：";opacity:.6}
+.pt-t{font-size:.72rem;line-height:1.68;color:var(--ink-2)}
+.pt-t b{color:var(--ink);font-weight:800;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--mc) 26%,transparent) 62%);border-radius:2px;padding:0 1px}
+.hook{display:flex;gap:.38rem;font-size:.68rem;line-height:1.62;color:#7A5F2B;background:var(--amber-bg);border:1px solid rgba(169,132,63,.18);border-radius:10px;padding:.42rem .54rem;margin-top:.5rem}
+.hook .hi{flex-shrink:0;font-size:.76rem;line-height:1.35}
+.hook b{color:var(--ink);font-weight:800}
+.qline{display:flex;flex-wrap:wrap;gap:.26rem;align-items:center;margin-top:.5rem}
+.qlabel{font-size:.58rem;color:var(--ink-2);opacity:.7;margin-right:.08rem}
+.qchip{font-family:var(--mono);font-size:.57rem;font-weight:700;color:var(--ink-2);background:var(--paper);border-radius:5px;padding:.15rem .34rem;cursor:pointer}
+.qchip:hover{background:var(--ac-deep);color:#fff}
+
+/* ===== 速查页 ===== */
+.filters{display:flex;gap:.32rem;overflow-x:auto;padding:.05rem .05rem .55rem;margin-bottom:.1rem;scrollbar-width:none;-ms-overflow-style:none}
+.filters::-webkit-scrollbar{display:none}
+.fbtn{flex-shrink:0;font-size:.62rem;font-weight:700;border:1px solid var(--rule-2);background:var(--card);color:var(--ink-2);border-radius:99px;padding:.3rem .62rem;cursor:pointer;white-space:nowrap}
+.fbtn.on{background:var(--ac-deep);color:#fff;border-color:transparent}
+.mgroup{margin-bottom:.75rem}
+.mhead{display:flex;align-items:center;gap:.32rem;padding:.15rem .15rem .38rem}
+.mhead .me{font-size:.86rem;line-height:1}
+.mhead b{font-size:.72rem;font-weight:800;color:var(--ink)}
+.mhead i{font-style:normal;font-family:var(--mono);font-size:.56rem;color:var(--ink-2);opacity:.7;margin-left:auto}
+.lrow{position:relative;background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--mc);border-radius:10px;padding:.48rem .58rem;box-shadow:var(--soft);margin-bottom:.32rem;cursor:pointer}
+.lrow .ltop{display:flex;align-items:flex-start;gap:.4rem}
+.lno{font-family:var(--mono);font-size:.58rem;font-weight:800;color:var(--ink-2);opacity:.7;flex-shrink:0;width:1.65rem;padding-top:.1rem}
+.lans{font-family:var(--mono);font-size:.62rem;font-weight:800;color:#fff;background:color-mix(in srgb,var(--mc) 72%,var(--ink));border-radius:5px;padding:.13rem .33rem;flex-shrink:0;line-height:1.25}
+.lpt{font-size:.72rem;line-height:1.55;color:var(--ink);flex:1;min-width:0}
+.lstem{display:none;font-size:.67rem;line-height:1.6;color:var(--ink-2);margin-top:.4rem;border-top:1px dashed var(--rule);padding-top:.4rem}
+.lrow.open .lstem{display:block}
+
+/* ===== 自测页 ===== */
+.quiz{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:15px;padding:.75rem .78rem .72rem .9rem;box-shadow:var(--soft);margin-bottom:.6rem;overflow:hidden}
+.quiz::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mc);opacity:.8}
+.quiz .ask{margin:.45rem 0 .5rem}
+.hidden-pts{display:none;margin-bottom:.45rem}
+.hidden-pts.show{display:block}
+.reveal{width:100%;display:flex;align-items:center;justify-content:center;gap:.32rem;font-size:.68rem;font-weight:700;border:1px dashed var(--rule-2);background:var(--paper-2);color:var(--ac-deep);border-radius:9px;padding:.42rem;cursor:pointer;margin-bottom:.42rem}
+.reveal svg{width:14px;height:14px}
+.mark{display:flex;gap:.38rem}
+.mark button{flex:1;font-size:.66rem;font-weight:700;border-radius:9px;padding:.4rem;cursor:pointer;border:1px solid var(--rule-2);background:var(--card);color:var(--ink-2)}
+.mark button.ok.on{background:var(--green);color:#fff;border-color:transparent}
+.mark button.no.on{background:var(--amber);color:#fff;border-color:transparent}
+
+/* ===== 答题法页 ===== */
+.doc{background:var(--card);border:1px solid var(--rule);border-radius:15px;padding:.78rem .82rem;box-shadow:var(--soft);margin-bottom:.62rem}
+.doc h3{display:flex;align-items:center;gap:.32rem;font-size:.78rem;font-weight:800;color:var(--ink);margin-bottom:.5rem}
+.doc h3 .hi{font-size:.9rem;line-height:1}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:.36rem}
+@media(max-width:380px){.facts{grid-template-columns:1fr}}
+.fact{display:flex;gap:.38rem;background:var(--paper-2);border:1px solid var(--rule);border-radius:10px;padding:.42rem .46rem}
+.fact .fi{flex-shrink:0;font-size:.92rem;line-height:1.25}
+.fact b{display:block;font-size:.67rem;font-weight:800;color:var(--ink);margin-bottom:.08rem}
+.fact small{display:block;font-size:.61rem;line-height:1.5;color:var(--ink-2)}
+.fact.wide{grid-column:1/-1}
+.fact.warn{background:var(--red-bg);border-color:rgba(180,85,92,.18)}
+.fact.warn b{color:var(--red)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:.36rem}
+.step{display:flex;gap:.38rem;align-items:flex-start;background:var(--paper-2);border:1px solid var(--rule);border-radius:10px;padding:.42rem .46rem}
+.sn{flex-shrink:0;width:1.28rem;height:1.28rem;border-radius:8px;background:var(--card);border:1px solid var(--rule);color:var(--ac-deep);font-family:var(--mono);font-weight:800;font-size:.6rem;display:grid;place-items:center}
+.step .si{flex-shrink:0;font-size:.86rem;line-height:1.3;margin-top:.02rem}
+.step b{display:block;font-size:.68rem;font-weight:800;color:var(--ink)}
+.step small{display:block;font-size:.6rem;line-height:1.48;color:var(--ink-2);margin-top:.08rem}
+.wuwei{display:grid;grid-template-columns:1fr 1fr;gap:.34rem}
+.ww{display:flex;gap:.36rem;border-radius:10px;padding:.4rem .46rem;background:var(--paper-2);border:1px solid var(--rule)}
+.ww .we{flex-shrink:0;font-size:.9rem;line-height:1.2}
+.ww b{display:block;font-size:.67rem;font-weight:800;color:var(--ink)}
+.ww small{display:block;font-size:.6rem;line-height:1.46;color:var(--ink-2);margin-top:.06rem}
+.ww.wide{grid-column:1/-1}
+.ex{margin-top:.5rem;font-size:.69rem;line-height:1.64;background:var(--paper-2);border-radius:9px;padding:.45rem .52rem;border-left:3px solid var(--ac)}
+.ex .exl{display:inline-block;font-size:.56rem;font-weight:800;color:#fff;background:var(--ac-deep);border-radius:4px;padding:.1rem .3rem;margin-right:.3rem;vertical-align:.06rem}
+.ex b{color:var(--ink)}
+.fmt{font-size:.7rem;line-height:1.75;color:var(--ink-2);background:var(--paper-2);border-radius:9px;padding:.45rem .52rem;margin-top:.45rem}
+.fmt u{text-decoration:none;font-weight:800;color:var(--ink);border-bottom:2px solid color-mix(in srgb,var(--ac) 55%,transparent)}
+
+/* ===== 底部 ===== */
+.tabbar{flex-shrink:0;display:flex;border-top:1px solid var(--rule);background:var(--paper-2);padding:.32rem .4rem calc(.32rem + env(safe-area-inset-bottom,0px));z-index:3}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:.14rem;border:0;background:none;cursor:pointer;color:var(--ink-2);font-size:.6rem;font-weight:700;padding:.26rem 0;border-radius:10px}
+.tab svg{width:20px;height:20px;opacity:.55;transition:opacity .2s}
+.tab.on{color:var(--ac-deep)}.tab.on svg{opacity:1}
+.toast{position:absolute;bottom:4.2rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.66rem;padding:.38rem .7rem;border-radius:20px;opacity:0;transition:opacity .2s;z-index:9;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="app">
+  <div class="hero">
+    <div class="hero-top">
+      <h1><span class="logo">📚</span>毛概 · 简答题知识点手册<small>104 道选择背后的知识点 · 按考点串成简答</small></h1>
+      <span class="hero-step" id="heroStep">16 考点</span>
+    </div>
+    <div class="hero-bar">
+      <div class="hero-track"><div class="hero-fill" id="heroFill"></div></div>
+      <span class="hero-num" id="heroNum">0 / 16</span>
+    </div>
+  </div>
+  <div class="main">
+    <div class="view active" id="v-kp">
+      <div class="notice"><span class="ni">🎯</span><div><b>老师口径：</b>选择可能不考，但知识点会换成<b>简答</b>考。简答<b>看点给分、按答案改</b>，至少写 <b>7 个点</b>。下面每张卡：先看关键词串回忆，点卡片展开全部要点。</div></div>
+      <div class="toolbar">
+        <button class="tbtn" id="expandAll">展开全部</button>
+        <span class="tip">关键词就是得分点</span>
+      </div>
+      <div id="kpArea"></div>
+    </div>
+    <div class="view" id="v-look">
+      <div class="notice"><span class="ni">🗂️</span><div><b>104 题答案 ＋ 背后的知识点。</b>按 13 个板块分组；点任意一行展开原题题干。注：#92、#102 按教材原话判定，若超星题库判法不同以老师系统为准。</div></div>
+      <div class="filters" id="modFilter"></div>
+      <div id="lookArea"></div>
+    </div>
+    <div class="view" id="v-quiz">
+      <div class="notice"><span class="ni">🙈</span><div><b>遮挡自测。</b>只看问法，先在脑子里过 7 个点，再点“看答案要点”核对，最后诚实点“背熟了 / 还没”。进度自动存本机。</div></div>
+      <div id="quizArea"></div>
+    </div>
+    <div class="view" id="v-doc">
+      <div class="doc">
+        <h3><span class="hi">📌</span>老师说的考试信息</h3>
+        <div class="facts">
+          <div class="fact"><span class="fi">📖</span><div><b>范围</b><small>不划重点，按考纲整本书；别押原题，背选项背后的知识点</small></div></div>
+          <div class="fact"><span class="fi">❌</span><div><b>选择可能不考</b><small>所以每道选择都要当成“它变成简答怎么答”来背</small></div></div>
+          <div class="fact"><span class="fi">✍️</span><div><b>简答</b><small>4–5 道，约 20 分；分点写，别写成一坨</small></div></div>
+          <div class="fact"><span class="fi">🎯</span><div><b>改卷很严</b><small>按答案改、看点给分；错就是错，不会捞你</small></div></div>
+          <div class="fact"><span class="fi">🔢</span><div><b>至少 7 个点</b><small>每点关键词起头＋两句展开，标清序号</small></div></div>
+          <div class="fact"><span class="fi">🧠</span><div><b>论述</b><small>最后两道约 15＋15，开放但不可有原则性错误</small></div></div>
+          <div class="fact"><span class="fi">⏰</span><div><b>多写 20 分钟</b><small>可能多拿十几二十分；不要早交卷</small></div></div>
+          <div class="fact warn"><span class="fi">⚠️</span><div><b>考场纪律</b><small>别把小卡片或打印“试卷”带进考场，按违纪处理</small></div></div>
+        </div>
+      </div>
+      <div class="doc">
+        <h3><span class="hi">🧩</span>简答题 7 点扩写骨架（万能）</h3>
+        <div class="steps">
+          <div class="step"><span class="sn">1</span><span class="si">🏷️</span><div><b>定性 / 定义</b><small>它是什么、谁提出、什么地位</small></div></div>
+          <div class="step"><span class="sn">2</span><span class="si">❓</span><div><b>依据 / 必然性</b><small>为什么要、由什么国情矛盾决定</small></div></div>
+          <div class="step"><span class="sn">3</span><span class="si">🧩</span><div><b>核心内容</b><small>分条列 2–4 个关键词（最值钱）</small></div></div>
+          <div class="step"><span class="sn">4</span><span class="si">🔗</span><div><b>关系 / 原则</b><small>谁领导、谁基础、谁保障、谁结合谁</small></div></div>
+          <div class="step"><span class="sn">5</span><span class="si">🛤️</span><div><b>路径 / 方法</b><small>走什么道路、采取什么方式</small></div></div>
+          <div class="step"><span class="sn">6</span><span class="si">🏆</span><div><b>意义 / 地位</b><small>第一次飞跃、开篇之作、关键一招</small></div></div>
+          <div class="step"><span class="sn">7</span><span class="si">🎯</span><div><b>目的 / 落脚点</b><small>造福人民、共同富裕、民族复兴</small></div></div>
+          <div class="step"><span class="sn">8</span><span class="si">🚩</span><div><b>党的领导</b><small>坚持党的领导、全面从严治党（万能加分）</small></div></div>
+        </div>
+        <div class="ex"><span class="exl">例</span><b>为什么说实事求是是毛泽东思想活的灵魂？</b><br>一、实事求是是毛泽东思想的精髓，是党的思想路线的核心；二、要求一切从实际出发，理论联系实际，在实践中检验和发展真理；三、解放思想是实事求是的前提，与时俱进是它的理论品质，求真务实是它的直接体现；四、它是马克思主义中国化时代化的根本方法……（再补群众路线、独立自主，凑够 7 点）</div>
+      </div>
+      <div class="doc">
+        <h3><span class="hi">🧭</span>开放性论述 · 五位一体框架</h3>
+        <div class="wuwei">
+          <div class="ww"><span class="we">🏛️</span><div><b>政治</b><small>党的领导、全面从严治党、人民当家作主、社会主义道路、马列主义、中国特色社会主义理论体系</small></div></div>
+          <div class="ww"><span class="we">💰</span><div><b>经济</b><small>以经济建设为中心、全面小康、共同富裕、先富带后富、高质量发展</small></div></div>
+          <div class="ww"><span class="we">📚</span><div><b>文化</b><small>社会主义先进文化、核心价值体系、优秀传统文化结合中国实际、文化自信</small></div></div>
+          <div class="ww"><span class="we">🤝</span><div><b>社会</b><small>和谐社会、依法治国、保障和改善民生、社会治理</small></div></div>
+          <div class="ww wide"><span class="we">🌿</span><div><b>生态</b><small>绿水青山就是金山银山、尊重自然规律、可持续发展、人与自然和谐共生</small></div></div>
+          <div class="ww wide"><span class="we">🧰</span><div><b>方法论（问“怎么办”时补）</b><small>独立自主、群众路线、实事求是、统筹兼顾</small></div></div>
+        </div>
+        <div class="ex"><span class="exl">例</span><b>为什么要坚持改革开放？</b><br>① 是党在社会主义初级阶段基本路线的重要内容（一个中心、两个基本点）；② 坚持党的领导就要坚持改革开放；③ 提高人民生活水平，体现人民当家作主的社会主义国家性质；④ 走中国特色社会主义道路，不照搬西方；⑤ 决定当代中国命运的关键一招、强国之路；⑥ 解放和发展生产力，推动共同富裕；⑦ 促进社会和谐稳定和人的全面发展。</div>
+      </div>
+      <div class="doc">
+        <h3><span class="hi">✒️</span>分点格式（照抄）</h3>
+        <div class="fmt">一、<u>总结性词语 / 句子</u>。＋简单论述两句。<br>二、<u>关键词</u>。＋简单论述两句。<br>三、……</div>
+        <div class="ex" style="border-left-color:var(--amber)"><span class="exl" style="background:var(--amber)">要点</span>每点一个关键词＋两句展开，标清序号；写满 7 点以上，别提前交卷。</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <button class="tab on" data-v="kp">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      考点
+    </button>
+    <button class="tab" data-v="look">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+      104题
+    </button>
+    <button class="tab" data-v="quiz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-7.5 10-7.5S22 12 22 12s-3.8 7.5-10 7.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+      自测
+    </button>
+    <button class="tab" data-v="doc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      答题法
+    </button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const KPS=[{"id":"k1","mod":"总论·理论成果","title":"马克思主义中国化时代化的理论成果与历史飞跃","ask":"简述马克思主义中国化时代化的理论成果及其历史地位（为什么说习近平新时代中国特色社会主义思想是当代中国马克思主义、21世纪马克思主义？）","pts":["<b>毛泽东思想<\/b>：马克思主义中国化时代化的<b>第一次历史性飞跃<\/b>，是被实践证明了的关于中国革命和建设的正确的理论原则和经验总结。","<b>邓小平理论<\/b>：中国特色社会主义理论体系的<b>开篇之作<\/b>，马克思主义中国化时代化的<b>第二次历史性飞跃<\/b>，回答“什么是社会主义、怎样建设社会主义”。","<b>“三个代表”重要思想<\/b>：进一步回答“什么是社会主义、怎样建设社会主义”，创造性回答“建设什么样的党、怎样建设党”。","<b>科学发展观<\/b>：回答“实现什么样的发展、怎样发展”，是以人为本、全面协调可持续的发展观。","<b>习近平新时代中国特色社会主义思想<\/b>：马克思主义中国化时代化<b>最新理论成果<\/b>，是<b>当代中国马克思主义、21世纪马克思主义<\/b>，是中华文化和中国精神的时代精华。","<b>理论体系构成<\/b>：毛泽东思想 ＋ 中国特色社会主义理论体系（邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想）。","<b>“两个结合”<\/b>：坚持和发展马克思主义，必须同<b>中国具体实际<\/b>相结合、同<b>中华优秀传统文化<\/b>相结合。","<b>一脉相承又与时俱进<\/b>：习近平新时代中国特色社会主义思想是对马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观的继承和发展，是党和人民实践经验和集体智慧的结晶。","<b>思想武器<\/b>：马克思主义是我们<b>认识世界、改造世界<\/b>的强大思想武器，是我们立党立国的根本指导思想。","<b>历史地位<\/b>：这些理论成果引领党和人民实现从站起来、富起来到强起来的伟大飞跃，必须长期坚持。"],"qs":[6,21,39,48,73,77,79,85,90,93,95,103],"hook":"两次飞跃：毛（第一次）→ 中特理论体系（第二次）；最新成果＝习。两个结合＝中国具体实际＋中华优秀传统文化。"},{"id":"k2","mod":"毛泽东思想","title":"毛泽东思想的主要内容、活的灵魂和历史地位","ask":"简述毛泽东思想的主要内容、活的灵魂和历史地位（为什么说实事求是是毛泽东思想的精髓？）","pts":["<b>时代背景<\/b>：20世纪上半叶<b>帝国主义战争与无产阶级革命<\/b>的时代主题；中国共产党领导革命和建设的实践。","<b>科学内涵<\/b>：马克思列宁主义在中国的运用和发展，是被实践证明了的关于中国革命和建设的正确的理论原则和经验总结，是中国共产党<b>集体智慧的结晶<\/b>。","<b>新民主主义革命理论<\/b>：总路线、三大法宝、农村包围城市武装夺取政权的道路。","<b>社会主义革命和社会主义建设理论<\/b>：社会主义改造理论、人民民主专政理论、两类矛盾学说、走中国工业化道路等。","<b>其他主要内容<\/b>：革命军队建设和军事战略理论；政策和策略理论；思想政治工作和文化工作理论；党的建设理论。","<b>活的灵魂<\/b>：<b>实事求是<\/b>、<b>群众路线<\/b>、<b>独立自主<\/b>。","<b>精髓<\/b>：<b>实事求是<\/b>；解放思想是实事求是的前提和条件，实事求是是解放思想的目的和归宿。","<b>思想路线<\/b>：一切从实际出发，理论联系实际，实事求是，在实践中检验真理和发展真理；坚持解放思想、实事求是、与时俱进、求真务实。","<b>群众路线<\/b>：一切为了群众，一切依靠群众，从群众中来，到群众中去；<b>人民<\/b>是推动历史发展的根本力量。","<b>根本宗旨<\/b>：全心全意为人民服务，这是中国共产党区别于其他一切政党的<b>根本标志<\/b>。","<b>历史地位<\/b>：马克思主义中国化时代化的第一次历史性飞跃，为中国特色社会主义理论体系提供了理论基础和实践经验。"],"qs":[24,33,37,41,46,51,69,71,92,100],"hook":"活的灵魂三件套：实事求是（精髓）、群众路线、独立自主；宗旨＝全心全意为人民服务。"},{"id":"k3","mod":"新民主主义革命","title":"新民主主义革命总路线与革命性质","ask":"简述新民主主义革命总路线，并说明为什么说新民主主义革命是新式的资产阶级民主革命。","pts":["<b>近代国情<\/b>：半殖民地半封建社会；主要矛盾是<b>帝国主义和中华民族的矛盾<\/b>、<b>封建主义和人民大众的矛盾<\/b>。","<b>总路线<\/b>：<b>无产阶级领导的，人民大众的，反对帝国主义、封建主义和官僚资本主义的革命<\/b>。","<b>革命对象<\/b>：帝国主义、封建主义、官僚资本主义（三座大山）。","<b>革命动力<\/b>：工人阶级、农民阶级、城市小资产阶级、民族资产阶级；<b>农民<\/b>是革命的主力军。","<b>领导权<\/b>：<b>无产阶级领导权<\/b>是中国革命的中心问题、核心问题，是区分新旧民主主义革命的<b>根本标志<\/b>。","<b>革命性质<\/b>：新式的<b>资产阶级民主革命<\/b>，不是无产阶级社会主义革命。","<b>为什么是资产阶级民主革命<\/b>：革命的任务是反帝反封建，而不是消灭资本主义私有制。","<b>革命前途<\/b>：经过新民主主义走向<b>社会主义<\/b>。","<b>基本特点<\/b>：属于世界无产阶级社会主义革命的一部分；新的领导阶级——无产阶级；新的指导思想——马克思主义；新的前途——社会主义。","<b>中国资产阶级<\/b>：分为<b>官僚资产阶级（买办资产阶级）<\/b>和<b>民族资产阶级<\/b>两部分。"],"qs":[2,7,43,49,61,83,98],"hook":"领导权是核心；性质看任务（反帝反封建→资产阶级民主革命）；前途是社会主义。"},{"id":"k4","mod":"新民主主义革命","title":"新民主主义革命三大法宝与统一战线","ask":"简述新民主主义革命的三大法宝及其相互关系，以及统一战线的基本经验。","pts":["<b>三大法宝<\/b>：<b>统一战线、武装斗争、党的建设<\/b>，毛泽东在《〈共产党人〉发刊词》中系统阐述。","<b>统一战线必要性／可能性<\/b>：必要性由中国半殖民地半封建社会的阶级状况决定；可能性由半殖民地半封建社会交织在一起的<b>诸多矛盾<\/b>决定。","<b>统一战线基础<\/b>：<b>工农联盟<\/b>，这是统一战线的基础和第一个联盟。","<b>对资产阶级方针<\/b>：<b>既联合又斗争<\/b>；在统一战线中必须坚持<b>独立自主<\/b>原则。","<b>武装斗争<\/b>：中国革命的特点和优点是<b>武装的革命反对武装的反革命<\/b>；实质是无产阶级领导下的以<b>农民<\/b>为主体的革命战争。","<b>党的建设<\/b>：加强思想建设、组织建设、作风建设；<b>思想建设<\/b>是党的建设的首要任务。","<b>三者关系<\/b>：统一战线和武装斗争是战胜敌人的两个基本武器；统一战线是实行武装斗争的统一战线；党的组织是掌握这两个武器以实行对敌冲锋陷阵的英勇战士；党的建设是核心。","<b>领导权基本经验<\/b>：建立以工农联盟为基础的广泛统一战线；建立和发展人民革命武装力量；加强无产阶级政党建设；同资产阶级联合时坚持独立自主。","<b>土地政策<\/b>：解放战争时期实行<b>耕者有其田<\/b>（《中国土地法大纲》）。","<b>新民主主义经济成分<\/b>：国营经济、合作社经济、个体经济、私人资本主义经济、国家资本主义经济（<b>不含<\/b>封建地主土地所有制）。"],"qs":[14,23,28,36,38,40,44,52,87,96,99],"hook":"三大法宝＝统战（基础工农联盟）＋武装（农民为主体）＋党建（思想为首）；统战要既联合又斗争、独立自主。"},{"id":"k5","mod":"社会主义改造","title":"党在过渡时期的总路线与社会主义改造的基本经验","ask":"简述党在过渡时期的总路线和社会主义改造的基本经验，为什么说三大改造完成标志着社会主义基本制度在我国确立？","pts":["<b>过渡时期总路线<\/b>：要在一个相当长的时期内，逐步实现国家的<b>社会主义工业化<\/b>，并逐步实现国家对<b>农业、手工业、资本主义工商业<\/b>的社会主义改造（“一化三改”）。","<b>农业改造<\/b>：遵循<b>自愿互利、典型示范和国家帮助<\/b>原则，引导农民走<b>互助合作<\/b>道路。","<b>农业改造发展阶段<\/b>：<b>互助组 → 初级社 → 高级社<\/b>（没有“中级社”）。","<b>手工业改造<\/b>：通过<b>合作化<\/b>道路逐步实现。","<b>资本主义工商业改造<\/b>：采取<b>和平赎买<\/b>的方针，通过<b>国家资本主义<\/b>形式逐步过渡（如公私合营）。","<b>历史标志<\/b>：三大改造基本完成，标志着<b>社会主义基本制度在我国确立<\/b>，我国进入社会主义初级阶段。","<b>基本经验<\/b>：坚持党的领导；坚持群众路线；把对经济制度的改造和对人的改造相结合；用和平方法进行社会主义改造。","<b>理论贡献<\/b>：实现了马克思恩格斯、列宁关于<b>和平赎买<\/b>的设想，开辟了中国特色社会主义改造道路。","<b>意义<\/b>：为当代中国一切发展进步奠定了根本政治前提和制度基础，实现了中华民族有史以来最为广泛而深刻的社会变革。"],"qs":[8,12,59,81,88],"hook":"一化三改；农业互助组→初级社→高级社；工商和平赎买；完成标志制度确立。"},{"id":"k6","mod":"初步探索","title":"社会主义建设道路初步探索的理论成果","ask":"简述毛泽东关于社会主义社会矛盾的学说，以及《论十大关系》的基本方针和走中国工业化道路的思想。","pts":["<b>《论十大关系》<\/b>（1956）：提出<b>以苏为鉴<\/b>，独立自主地探索适合中国情况的社会主义建设道路。","<b>基本方针<\/b>：<b>调动一切积极因素，为社会主义事业服务<\/b>。","<b>走中国工业化道路<\/b>：关键问题是<b>正确处理重工业和轻工业、农业的关系<\/b>，按照农、轻、重的次序安排国民经济。","<b>党的八大<\/b>（1956）：提出<b>既反保守又反冒进、在综合平衡中稳步前进<\/b>的经济建设方针。","<b>《关于正确处理人民内部矛盾的问题》<\/b>（1957）：系统论述社会主义社会矛盾的理论。","<b>社会主义社会基本矛盾<\/b>：仍然是<b>生产关系和生产力之间、上层建筑和经济基础之间<\/b>的矛盾。","<b>两类不同性质矛盾<\/b>：<b>敌我矛盾<\/b>和<b>人民内部矛盾<\/b>。","<b>政治生活主题<\/b>：正确处理人民内部矛盾是社会主义国家政治生活的主题。","<b>基本矛盾性质<\/b>：同旧社会的基本矛盾性质<b>不同<\/b>（非对抗性），可以通过社会主义制度本身的<b>自我调整和自我完善<\/b>得到解决。","<b>工业化前提<\/b>：<b>新中国的成立<\/b>为实现工业化提供了根本政治前提。","<b>经验教训<\/b>：必须把马克思主义基本原理同中国具体实际相结合，独立自主、以经济建设为中心，正确处理各种重大关系。"],"qs":[19,24,34,47,63,64,72,80],"hook":"《论十大关系》＝以苏为鉴、调动一切积极因素；《正处》＝两类矛盾、主题是正确处理人民内部矛盾。"},{"id":"k7","mod":"邓小平理论·市场经济","title":"邓小平理论与社会主义市场经济","ask":"简述邓小平理论的基本问题和主要内容，以及社会主义市场经济理论的基本内涵和改革开放的性质。","pts":["<b>基本问题<\/b>：<b>什么是社会主义、怎样建设社会主义<\/b>。","<b>精髓<\/b>：<b>解放思想、实事求是<\/b>。","<b>社会主义本质<\/b>：解放生产力，发展生产力，消灭剥削，消除两极分化，最终达到<b>共同富裕<\/b>。","<b>主要内容<\/b>：社会主义初级阶段理论、党的基本路线、改革开放理论、社会主义市场经济理论、“三步走”发展战略、“一国两制”等。","<b>历史地位<\/b>：中国特色社会主义理论体系的<b>开篇之作<\/b>，马克思主义中国化时代化的第二次历史性飞跃。","<b>改革开放<\/b>：十一届三中全会开启；是决定当代中国命运的<b>关键一招<\/b>；性质是<b>社会主义制度的自我完善和发展<\/b>。","<b>改革目标<\/b>：建立<b>社会主义市场经济体制<\/b>（党的十四大提出）。","<b>市场经济属性<\/b>：市场经济不具有社会制度属性，是<b>资源配置的一种方式<\/b>，可以与社会主义公有制相结合，市场调节可以与计划调节相结合。","<b>市场的作用<\/b>：使市场在社会主义国家宏观调控下对资源配置起<b>基础性作用<\/b>；20世纪末我国初步建立社会主义市场经济体制。","<b>“三步走”<\/b>：第一步解决温饱，第二步达到小康，第三步<b>基本实现现代化<\/b>；1982年十二大提出战略重点：<b>农业、能源和交通、教育和科学<\/b>。","<b>新社会阶层<\/b>：改革开放以来出现的新的社会阶层是<b>中国特色社会主义事业的建设者<\/b>。"],"qs":[3,5,10,16,20,27,30,45,65,66,73,74],"hook":"邓论开篇作；精髓＝解放思想实事求是；基本问题＝什么是社会主义、怎样建设社会主义；改革＝自我完善不是改旗易帜。"},{"id":"k8","mod":"“三个代表”","title":"“三个代表”重要思想的科学内涵与核心观点","ask":"简述“三个代表”重要思想的科学内涵、核心观点和历史地位。","pts":["<b>科学内涵之一<\/b>：始终代表中国<b>先进生产力的发展要求<\/b>。","<b>之二<\/b>：始终代表中国<b>先进文化的前进方向<\/b>。","<b>之三<\/b>：始终代表中国<b>最广大人民的根本利益<\/b>。","<b>核心<\/b>：坚持党的<b>先进性<\/b>。","<b>关键<\/b>：坚持<b>与时俱进<\/b>。","<b>本质<\/b>：坚持<b>执政为民<\/b>。","<b>出发点和归宿<\/b>：<b>人民的根本利益<\/b>。","<b>回答的问题<\/b>：进一步回答“什么是社会主义、怎样建设社会主义”，创造性回答“<b>建设什么样的党、怎样建设党<\/b>”。","<b>主要内容<\/b>：发展是党执政兴国的第一要务；建立社会主义市场经济体制；全面建设小康社会；建设社会主义政治文明；实施“引进来”和“走出去”相结合的对外开放战略；推进党的建设新的伟大工程。","<b>文明统一<\/b>：中国特色社会主义是<b>物质文明、政治文明、精神文明<\/b>的有机统一（不含生态文明）。","<b>历史地位<\/b>：加强和改进党的建设、推进中国特色社会主义事业的强大理论武器。"],"qs":[4,35,50,93,97,101],"hook":"三个代表＝先进生产力、先进文化、最广大人民根本利益；核心先进性，关键与时俱进，本质执政为民。"},{"id":"k9","mod":"科学发展观","title":"科学发展观的科学内涵与精神实质","ask":"简述科学发展观的科学内涵、精神实质和历史地位。","pts":["<b>第一要义<\/b>：<b>发展<\/b>。","<b>核心立场<\/b>：<b>以人为本<\/b>——以最广大人民的根本利益为出发点和落脚点。","<b>基本要求<\/b>：<b>全面协调可持续<\/b>。","<b>根本方法<\/b>：<b>统筹兼顾<\/b>。","<b>经济持续健康发展<\/b>：必须坚持<b>科学发展<\/b>为主题，以加快转变经济发展方式为主线。","<b>根本目的<\/b>：推进发展的根本目的是<b>造福人民<\/b>。","<b>提出过程<\/b>：党的十六届三中全会提出“坚持以人为本，树立全面、协调、可持续的发展观”。","<b>精神实质<\/b>：解放思想、实事求是、与时俱进、求真务实。","<b>历史地位<\/b>：中国特色社会主义理论体系的重要成果，是指导党和国家全部工作的强大思想武器。"],"qs":[15,18,29,68,89,94],"hook":"第一要义发展，核心立场以人为本，基本要求全面协调可持续，根本方法统筹兼顾。"},{"id":"k10","mod":"习近平新时代思想","title":"习近平新时代中国特色社会主义思想的主要内容与历史地位","ask":"简述习近平新时代中国特色社会主义思想的主要内容（“十个明确”“十四个坚持”“十三个方面成就”）和历史地位。","pts":["<b>历史地位<\/b>：马克思主义中国化时代化<b>最新理论成果<\/b>，是<b>当代中国马克思主义、21世纪马克思主义<\/b>，是中华文化和中国精神的时代精华。","<b>继承发展<\/b>：是对马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观的继承和发展。","<b>集体智慧<\/b>：是党和人民实践经验和集体智慧的结晶。","<b>行动指南<\/b>：是全党全国人民为实现中华民族伟大复兴而奋斗的行动指南。","<b>“十个明确”<\/b>：这一思想的<b>主体内容<\/b>，构成科学体系的“四梁八柱”。","<b>“十四个坚持”<\/b>：新时代坚持和发展中国特色社会主义的<b>基本方略<\/b>，是对治国理政重大方针原则的最新概括。","<b>“十三个方面成就”<\/b>：概括新时代党和国家事业取得的历史性成就、发生的历史性变革。","<b>内在关系<\/b>：三者彼此呼应、相互贯通，构成系统全面的科学理论体系。","<b>核心要义<\/b>：坚持和发展中国特色社会主义，回答新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义等重大时代课题。","<b>载入宪法<\/b>：2018年宪法修正案郑重把习近平新时代中国特色社会主义思想载入宪法。","<b>两个结合<\/b>：同中国具体实际相结合、同中华优秀传统文化相结合。"],"qs":[6,67,77,85,90,95],"hook":"十个明确（四梁八柱）＋十四个坚持（基本方略）＋十三个方面成就（历史性成就）。"},{"id":"k11","mod":"新时代·中国梦·初级阶段","title":"中国特色社会主义新时代与中国梦","ask":"简述中国特色社会主义进入新时代的依据和意义，以及中国梦的科学内涵和实现路径。","pts":["<b>历史方位<\/b>：<b>党的十八大以来<\/b>，中国特色社会主义进入新时代。","<b>意义之一<\/b>：意味着中华民族迎来了从<b>站起来、富起来到强起来<\/b>的伟大飞跃。","<b>之二<\/b>：意味着<b>科学社会主义<\/b>在21世纪的中国焕发出强大生机活力。","<b>之三<\/b>：意味着中国特色社会主义道路、理论、制度、文化不断发展，拓展了发展中国家走向现代化的途径。","<b>主要矛盾<\/b>：转化为<b>人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾<\/b>。","<b>两个没有变<\/b>：我国仍处于并将长期处于<b>社会主义初级阶段<\/b>的基本国情没有变，我国是世界最大发展中国家的国际地位没有变。","<b>中国梦本质<\/b>：<b>国家富强、民族振兴、人民幸福<\/b>。","<b>中国梦内涵<\/b>：实现<b>中华民族伟大复兴<\/b>，是国家的梦、民族的梦，也是人民的梦。","<b>实现路径<\/b>：走中国道路、弘扬中国精神、凝聚中国力量；坚持党的领导。","<b>初心使命<\/b>：为中国人民谋幸福、为中华民族谋复兴；党的一切奋斗归结起来就是实现中华民族伟大复兴。","<b>总依据<\/b>：社会主义初级阶段是建设中国特色社会主义的<b>总依据<\/b>，是当代中国最大的国情、最大的实际。"],"qs":[1,11,26,31,53,62,75,86,102],"hook":"新时代＝十八大以来；主要矛盾＝美好生活需要 vs 不平衡不充分；中国梦本质＝国家富强、民族振兴、人民幸福。"},{"id":"k12","mod":"新时代·中国梦·初级阶段","title":"社会主义初级阶段的科学内涵与基本路线","ask":"简述社会主义初级阶段的科学内涵、基本特征和党在社会主义初级阶段的基本路线。","pts":["<b>两层含义之一<\/b>：我国社会<b>已经是社会主义社会<\/b>，必须坚持而不能离开社会主义。","<b>两层含义之二<\/b>：我国社会主义社会<b>还处在初级阶段<\/b>，必须从这个实际出发，不能超越阶段。","<b>特定阶段<\/b>：不是泛指任何国家进入社会主义都会经历的起始阶段，而是特指我国在<b>生产力落后、商品经济不发达<\/b>条件下建设社会主义必然要经历的特定阶段。","<b>时间跨度<\/b>：从社会主义改造基本完成到社会主义现代化基本实现，至少需要<b>上百年<\/b>时间。","<b>最大实际<\/b>：我国现在处于并将长期处于社会主义初级阶段，这是当代中国最大的国情、最大的实际。","<b>总依据<\/b>：社会主义初级阶段是建设中国特色社会主义的总依据。","<b>基本路线<\/b>：领导和团结全国各族人民，以<b>经济建设为中心<\/b>，坚持<b>四项基本原则<\/b>，坚持<b>改革开放<\/b>，自力更生，艰苦创业，为把我国建设成为富强民主文明和谐美丽的社会主义现代化强国而奋斗（“一个中心、两个基本点”）。","<b>基本特征<\/b>：逐步摆脱不发达状态、由农业国转变为工业化国家、科技教育文化比较发达、人民生活比较富裕等（十五大阐述）。","<b>长期性<\/b>：由我国进入社会主义的历史前提和现实国情决定，初级阶段至少需要上百年。"],"qs":[1,26,62,86,102],"hook":"初级阶段两层含义＝已经是社会主义（性质）＋还处在初级阶段（程度）；总依据。"},{"id":"k13","mod":"五位一体·核心价值观","title":"“五位一体”总体布局与社会主义核心价值体系","ask":"简述“五位一体”总体布局的主要内容，以及社会主义核心价值体系和社会主义核心价值观的基本内容。","pts":["<b>五位一体<\/b>：经济建设、政治建设、文化建设、社会建设、生态文明建设。","<b>经济建设<\/b>：以经济建设为中心，创新是引领发展的<b>第一动力<\/b>，实施创新驱动发展战略。","<b>政治建设<\/b>：坚持党的领导、人民当家作主、依法治国有机统一；新闻舆论处于意识形态领域的前沿。","<b>文化建设<\/b>：坚持马克思主义在意识形态领域指导地位，培育和践行社会主义核心价值观，坚定文化自信。","<b>社会建设<\/b>：保障和改善民生，加强和创新社会治理，构建社会主义和谐社会。","<b>生态文明建设<\/b>：以资源环境承载力为基础、以自然规律为准则、以<b>可持续发展<\/b>为目标，建设资源节约型、环境友好型社会。","<b>核心价值体系<\/b>：马克思主义指导思想（灵魂）、中国特色社会主义共同理想（主题）、以爱国主义为核心的民族精神和以改革创新为核心的时代精神（精髓）、社会主义荣辱观（基础）。","<b>核心价值观·国家层面<\/b>：<b>富强、民主、文明、和谐<\/b>。","<b>·社会层面<\/b>：<b>自由、平等、公正、法治<\/b>。","<b>·公民层面<\/b>：<b>爱国、敬业、诚信、友善<\/b>。","<b>关系<\/b>：三个层面相互联系、有机统一；核心价值观是核心价值体系的高度凝练和集中表达。"],"qs":[9,22,32,42,57,58,70,82,84],"hook":"五位一体＝经济、政治、文化、社会、生态；核心价值观三层＝国家／社会／个人。"},{"id":"k14","mod":"五位一体·核心价值观","title":"“四个全面”战略布局","ask":"简述“四个全面”战略布局的内涵及其相互关系。","pts":["<b>全面建设社会主义现代化国家<\/b>：是战略目标，在“四个全面”中居于引领地位。","<b>全面深化改革<\/b>：是推动中国特色社会主义事业发展的强大动力。","<b>全面依法治国<\/b>：是中国特色社会主义的重要保障。","<b>全面从严治党<\/b>：是推进中国特色社会主义事业的根本保证。","<b>相互关系<\/b>：四者有机统一、相互促进，战略目标是引领，改革是动力，法治是保障，从严治党是根本保证。","<b>改革总目标<\/b>：完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化。","<b>法治总目标<\/b>：建设中国特色社会主义法治体系、建设社会主义法治国家。","<b>从严治党<\/b>：坚持党要管党、全面从严治党，勇于自我革命，永远在路上。"],"qs":[60,78],"hook":"目标（现代化国家）＋动力（改革）＋保障（法治）＋保证（从严治党）。"},{"id":"k15","mod":"军队·统战·一国两制·外交","title":"人民军队、祖国统一与和平共处五项原则","ask":"简述党对人民军队的绝对领导、“一国两制”方针的基本内容和和平共处五项原则。","pts":["<b>人民军队根本原则<\/b>：坚持<b>党对军队的绝对领导<\/b>，这是建设新型人民军队的根本原则。","<b>人民军队宗旨<\/b>：<b>全心全意为人民服务<\/b>。","<b>政治建军<\/b>：把思想政治建设放在首位，坚持党指挥枪。","<b>统一战线<\/b>：坚持大团结大联合，巩固和发展最广泛的爱国统一战线，基础是工农联盟。","<b>“一国两制”前提<\/b>：坚持<b>一个中国<\/b>是前提和基础。","<b>两制并存<\/b>：大陆实行社会主义制度，香港、澳门、台湾保持原有制度长期共存、共同发展。","<b>高度自治<\/b>：特别行政区享有高度自治权，保持繁荣稳定。","<b>和平统一<\/b>：通过和平谈判实现国家统一；香港1997年回归、澳门1999年回归。","<b>和平共处五项原则<\/b>：互相尊重主权和领土完整、互不侵犯、互不干涉内政、平等互利、和平共处。","<b>外交理念<\/b>：推动构建人类命运共同体，坚持独立自主的和平外交政策。"],"qs":[13,17,56,76,104],"hook":"军：绝对领导＋为人民服务；一国两制＝一个中国前提＋两制并存＋高度自治＋和平统一；外交＝五项原则。"},{"id":"k16","mod":"党的建设","title":"坚持党的领导与新时代党的建设","ask":"简述为什么要坚持和加强党的全面领导，以及新时代党的建设总要求。","pts":["<b>最本质特征<\/b>：中国特色社会主义最本质的特征是<b>中国共产党的领导<\/b>，这是中国特色社会主义制度的最大优势。","<b>核心<\/b>：坚持党的领导，核心是坚持党的<b>先进性<\/b>。","<b>最高政治领导力量<\/b>：党是最高政治领导力量，坚持党对一切工作的领导。","<b>首要任务<\/b>：党的建设的首要任务是<b>思想建设<\/b>；思想建设的首要任务是坚定理想信念。","<b>根本组织制度和领导制度<\/b>：<b>民主集中制<\/b>。","<b>新时代党的建设总要求<\/b>：坚持和加强党的全面领导，坚持党要管党、全面从严治党；以加强党的长期执政能力建设、先进性和纯洁性建设为主线；以党的政治建设为统领；以坚定理想信念宗旨为根基；以调动全党积极性、主动性、创造性为着力点；全面推进政治建设、思想建设、组织建设、作风建设、纪律建设，把制度建设贯穿其中，深入推进反腐败斗争。","<b>两大历史性课题<\/b>：提高党的领导水平和执政水平、提高拒腐防变和抵御风险能力。","<b>根本宗旨<\/b>：全心全意为人民服务。","<b>自我革命<\/b>：勇于自我革命是中国共产党区别于其他政党的显著标志，全面从严治党永远在路上。"],"qs":[25,33,36,54,55,91],"hook":"最本质特征＝党的领导；首要任务＝思想建设；根本组织制度＝民主集中制；两大课题＝执政水平＋拒腐防变。"}];
+const LOOKUP=[{"n":1,"a":"C","mod":"新时代·中国梦·初级阶段","pt":"最大实际＝我国处于并将长期处于社会主义初级阶段（总依据）","stem":"我们讲一切从实际出发，最大的实际就是（ ）。"},{"n":2,"a":"D","mod":"新民主主义革命","pt":"中国资产阶级＝民族资产阶级＋官僚资产阶级（买办资产阶级）","stem":"中国资产阶级分为两个部分，他们是（ ）。"},{"n":3,"a":"C","mod":"邓小平理论·市场经济","pt":"改革开放的开端＝党的十一届三中全会","stem":"我国改革开放的开端是（ ）。"},{"n":4,"a":"B","mod":"“三个代表”","pt":"“三个代表”的出发点和归宿＝人民的根本利益","stem":"“三个代表”重要思想坚持把（ ）作为出发点和归宿。"},{"n":5,"a":"A","mod":"邓小平理论·市场经济","pt":"社会主义的根本任务＝解放和发展生产力","stem":"社会主义的根本任务是（ ）。"},{"n":6,"a":"D","mod":"总论·理论成果","pt":"马克思主义中国化时代化最新理论成果＝习近平新时代中国特色社会主义思想","stem":"马克思主义中国化时代化的最新理论成果是（ ）。"},{"n":7,"a":"B","mod":"新民主主义革命","pt":"武装斗争以农民为主体","stem":"中国的武装斗争是无产阶级领导下的以（ ）为主体的革命战争。"},{"n":8,"a":"D","mod":"社会主义改造","pt":"社会主义基本制度确立标志＝三大改造基本完成","stem":"社会主义基本制度在我国确立的标志是（ ）。"},{"n":9,"a":"C","mod":"五位一体·核心价值观","pt":"新闻舆论处于意识形态领域的前沿","stem":"（ ）处于意识形态领域的前沿，对社会精神生活和人们思想意识有着重大影响。"},{"n":10,"a":"B","mod":"邓小平理论·市场经济","pt":"1982年十二大战略重点＝农业、能源和交通、教育和科学","stem":"1982年，邓小平提出的我国经济发展的战略重点是指（ ）。"},{"n":11,"a":"D","mod":"新时代·中国梦·初级阶段","pt":"中国梦的本质＝国家富强、民族振兴、人民幸福","stem":"中国梦的本质是（ ）。"},{"n":12,"a":"D","mod":"社会主义改造","pt":"资本主义工商业改造主要方法＝和平赎买（国家资本主义形式、公私合营）","stem":"对资本主义工商业进行社会主义改造的主要方法是（ ）。"},{"n":13,"a":"B","mod":"军队·统战·一国两制·外交","pt":"新型人民军队根本原则＝党对军队的绝对领导","stem":"建设新型人民军队的根本原则是（ ）。"},{"n":14,"a":"D","mod":"新民主主义革命","pt":"统一战线可能性＝半殖民地半封建社会交织在一起的诸多矛盾决定","stem":"中国革命建立最广泛的统一战线不仅是必要的，而且是可能的，这种可能是由（ ）。"},{"n":15,"a":"B","mod":"科学发展观","pt":"推动经济持续健康发展，必须坚持科学发展为主题","stem":"科学发展观强调，推动经济持续健康发展，必须坚持的主题是（ ）。"},{"n":16,"a":"D","mod":"邓小平理论·市场经济","pt":"经济体制改革目标＝建立社会主义市场经济体制","stem":"我国经济体制改革的目标是（ ）。"},{"n":17,"a":"A","mod":"军队·统战·一国两制·外交","pt":"香港回归＝1997年（澳门1999年）","stem":"香港回归祖国的时间是（ ）。"},{"n":18,"a":"B","mod":"科学发展观","pt":"科学发展观第一要义＝发展","stem":"科学发展观的第一要义是（ ）。"},{"n":19,"a":"B","mod":"初步探索","pt":"实现工业化的根本政治前提＝新中国的成立","stem":"为我国实现工业化提供了根本的政治前提是（ ）。"},{"n":20,"a":"A","mod":"邓小平理论·市场经济","pt":"“三步走”第三步＝基本实现现代化","stem":"邓小平提出的“三步走”发展战略的第三步是（ ）。"},{"n":21,"a":"D","mod":"总论·理论成果","pt":"第一次历史性飞跃的理论成果＝毛泽东思想","stem":"马克思主义中国化第一次历史性飞跃的理论成果是（ ）。"},{"n":22,"a":"B","mod":"五位一体·核心价值观","pt":"社会主义核心价值观公民层面＝爱国、敬业、诚信、友善","stem":"社会主义核心价值观的公民层面价值准则是（ ）。"},{"n":23,"a":"D","mod":"新民主主义革命","pt":"统一战线的基础＝工农联盟","stem":"（ ）是统一战线的基础。"},{"n":24,"a":"A","mod":"毛泽东思想","pt":"提出“以苏为鉴”探索自己道路的著作＝《论十大关系》","stem":"毛泽东提出“以苏为鉴”、探索自己的社会主义建设道路的著作是（ ）。"},{"n":25,"a":"B","mod":"党的建设","pt":"坚持党的领导，核心是坚持党的先进性","stem":"坚持中国共产党的领导，核心是坚持党的（ ）。"},{"n":26,"a":"B","mod":"新时代·中国梦·初级阶段","pt":"建设中国特色社会主义的总依据＝社会主义初级阶段","stem":"建设中国特色社会主义的总依据是（ ）。"},{"n":27,"a":"B","mod":"邓小平理论·市场经济","pt":"社会主义市场经济下市场对资源配置起基础性调节作用","stem":"在社会主义市场经济条件下，对资源配置起基础性调节作用的是（ ）。"},{"n":28,"a":"C","mod":"新民主主义革命","pt":"同资产阶级联盟的方针＝既联合又斗争","stem":"在同资产阶级的联盟中必须实行的方针是（ ）。"},{"n":29,"a":"D","mod":"科学发展观","pt":"推进发展的根本目的＝造福人民","stem":"胡锦涛指出，我们推进发展的根本目的就是：（ ）。"},{"n":30,"a":"C","mod":"邓小平理论·市场经济","pt":"改革开放的性质＝社会主义制度的自我完善和发展","stem":"改革开放是决定当代中国命运的关键一招。改革开放的性质是（ ）。"},{"n":31,"a":"A","mod":"新时代·中国梦·初级阶段","pt":"党的初心使命/一切奋斗的主题＝实现中华民族伟大复兴","stem":"中国共产党一经诞生，就把为中国人民谋幸福、为中华民族谋复兴确立为自己的初心使命。一百年来，中国共产党团结带领中国人民进行的一切奋斗、一切牺牲、一切创造，归结起来就是一个主题（ ）。"},{"n":32,"a":"A","mod":"五位一体·核心价值观","pt":"社会主义核心价值观国家层面＝富强、民主、文明、和谐","stem":"社会主义核心价值观的国家层面价值目标是（ ）。"},{"n":33,"a":"C","mod":"毛泽东思想","pt":"党区别于其他一切政党的根本标志＝全心全意为人民服务","stem":"（ ）是中国共产党区别于其他一切政党的根本标志。"},{"n":34,"a":"D","mod":"初步探索","pt":"《论十大关系》基本方针＝调动一切积极因素，为社会主义事业服务","stem":"《论十大关系》围绕的基本方针是（ ）。"},{"n":35,"a":"B","mod":"“三个代表”","pt":"贯彻“三个代表”要求，本质在坚持执政为民","stem":"贯彻“三个代表”要求本质在（ ）。"},{"n":36,"a":"C","mod":"党的建设","pt":"党的建设的首要任务＝思想建设","stem":"党的建设的首要任务是（ ）。"},{"n":37,"a":"B","mod":"毛泽东思想","pt":"邓小平用“小康”阐释“中国式的现代化”","stem":"邓小平在与日本首相大平正芳的谈话中，用（ ）来阐释“中国式的现代化”。"},{"n":38,"a":"D","mod":"新民主主义革命","pt":"统一战线中必须坚持的原则＝独立自主","stem":"无产阶级及其政党在统一战线中必须坚持的原则是（ ）。"},{"n":39,"a":"C","mod":"总论·理论成果","pt":"第一次历史性飞跃形成＝毛泽东思想","stem":"中国共产党推进马克思主义中国化时代化过程中的第一次历史性飞跃，形成了（ ）。"},{"n":40,"a":"D","mod":"新民主主义革命","pt":"解放战争时期土地政策＝耕者有其田","stem":"中国共产党在解放战争时期的土地政策是（ ）。"},{"n":41,"a":"C","mod":"毛泽东思想","pt":"毛泽东思想精髓＝实事求是","stem":"毛泽东思想的精髓是（ ）。"},{"n":42,"a":"C","mod":"五位一体·核心价值观","pt":"创新是引领发展的第一动力","stem":"创新是引领发展的（ ）。"},{"n":43,"a":"D","mod":"新民主主义革命","pt":"新民主主义革命性质＝无产阶级领导的资产阶级民主革命","stem":"新民主主义革命的性质是无产阶级领导的（ ）。"},{"n":44,"a":"D","mod":"新民主主义革命","pt":"系统阐述三大法宝的文章＝《〈共产党人〉发刊词》","stem":"毛泽东系统阐述中国革命三大法宝的文章是（ ）。"},{"n":45,"a":"C","mod":"邓小平理论·市场经济","pt":"20世纪末我国初步建立社会主义市场经济体制","stem":"我国初步建立了社会主义市场经济体制是在（ ）。"},{"n":46,"a":"C","mod":"毛泽东思想","pt":"解放思想是实事求是的前提和条件","stem":"解放思想是实事求是的（ ）。"},{"n":47,"a":"D","mod":"初步探索","pt":"走中国工业化道路的关键＝正确处理重工业和轻工业、农业的关系","stem":"走中国工业化道路的关键问题是（ ）。"},{"n":48,"a":"B","mod":"总论·理论成果","pt":"中国特色社会主义理论体系不包括毛泽东思想","stem":"中国特色社会主义理论体系不包括（ ）。"},{"n":49,"a":"A","mod":"新民主主义革命","pt":"新民主主义革命理论的核心问题＝无产阶级领导权","stem":"新民主主义革命理论的核心问题是（ ）。"},{"n":50,"a":"C","mod":"“三个代表”","pt":"“三个代表”重要思想的核心＝坚持党的先进性","stem":"“三个代表”重要思想的核心是（ ）。"},{"n":51,"a":"D","mod":"毛泽东思想","pt":"群众路线：人民是推动历史发展的根本力量","stem":"坚持群众路线，就是要坚持（ ）是推动历史发展的根本力量。"},{"n":52,"a":"D","mod":"新民主主义革命","pt":"中国革命的特点和优点＝武装的革命反对武装的反革命","stem":"中国革命的特点和优点是（ ）。"},{"n":53,"a":"A","mod":"新时代·中国梦·初级阶段","pt":"党的十八大以来，中国特色社会主义进入新时代","stem":"党的（ ）以来，中国特色社会主义进入新时代，这是我国发展新的历史方位。"},{"n":54,"a":"B","mod":"党的建设","pt":"中国特色社会主义最本质的特征＝中国共产党的领导","stem":"中国特色社会主义最本质的特征是（ ）。"},{"n":55,"a":"C","mod":"党的建设","pt":"党一贯坚持的根本组织制度和领导制度＝民主集中制","stem":"（ ）是中国共产党一贯坚持的根本组织制度和领导制度。"},{"n":56,"a":"A","mod":"军队·统战·一国两制·外交","pt":"人民军队宗旨＝全心全意为人民服务","stem":"人民军队的宗旨是（ ）。"},{"n":57,"a":"B","mod":"五位一体·核心价值观","pt":"实施创新驱动发展战略","stem":"实施（ ）驱动发展战略，是转变经济发展方式的重大战略决策。"},{"n":58,"a":"A","mod":"五位一体·核心价值观","pt":"社会主义核心价值体系的主题＝中国特色社会主义共同理想","stem":"社会主义核心价值体系的主题是（ ）。"},{"n":59,"a":"C","mod":"社会主义改造","pt":"个体手工业改造的主要方式＝合作化","stem":"我国对个体手工业进行社会主义改造的主要方式是（ ）。"},{"n":60,"a":"B","mod":"习近平新时代思想","pt":"新时代坚持和发展中国特色社会主义的基本方略＝“十四个坚持”","stem":"新时代坚持和发展中国特色社会主义的基本方略是（ ）。"},{"n":61,"a":"B","mod":"新民主主义革命","pt":"新民主主义革命是资产阶级民主革命，因为任务是反帝反封建","stem":"中国新民主主义革命的性质是资产阶级民主革命，这是因为（ ）。"},{"n":62,"a":"B","mod":"新时代·中国梦·初级阶段","pt":"社会主义初级阶段特指生产力落后、商品经济不发达条件下必经的特定阶段","stem":"我国社会主义初级阶段是指（ ）。"},{"n":63,"a":"A","mod":"初步探索","pt":"提出“既反保守又反冒进、综合平衡稳步前进”的是党的八大","stem":"提出“既反保守又反冒进、坚持在综合平衡中稳步前进”的经济方针的是（ ）。"},{"n":64,"a":"D","mod":"初步探索","pt":"社会主义社会两类不同性质矛盾＝敌我矛盾与人民内部矛盾","stem":"社会主义社会的两类不同性质的矛盾是（ ）。"},{"n":65,"a":"C","mod":"邓小平理论·市场经济","pt":"新的社会阶层＝中国特色社会主义事业的建设者","stem":"改革开放以来我国在社会变革中出现的新的社会阶层是（ ）。"},{"n":66,"a":"A","mod":"邓小平理论·市场经济","pt":"邓小平理论精髓＝解放思想、实事求是","stem":"邓小平理论的精髓是（ ）。"},{"n":67,"a":"C","mod":"习近平新时代思想","pt":"2018年宪法修正案郑重载入习近平新时代中国特色社会主义思想","stem":"（ ）通过的宪法修正案，郑重地把习近平新时代中国特色社会主义思想载入宪法。"},{"n":68,"a":"C","mod":"科学发展观","pt":"科学发展观以人为本＝以最广大人民的根本利益为本","stem":"科学发展观所说的以人为本是（ ）。"},{"n":69,"a":"D","mod":"毛泽东思想","pt":"毛泽东思想形成发展的时代背景＝帝国主义战争和无产阶级革命","stem":"毛泽东思想形成和发展的时代背景是（ ）。"},{"n":70,"a":"C","mod":"五位一体·核心价值观","pt":"建设生态文明以可持续发展为目标","stem":"建设生态文明，实质上就是要建设以资源环境承载力为基础、以自然规律为准则、以（ ）为目标的资源节约型、环境友好型社会。"},{"n":71,"a":"ABCD","mod":"毛泽东思想","pt":"毛泽东思想主要内容（除新民主主义革命理论外的四个方面）","stem":"毛泽东思想有多方面的丰富内容，除了关于新民主主义革命理论外，还包括（ ）。"},{"n":72,"a":"ABD","mod":"初步探索","pt":"《正处》：两类矛盾+矛盾普遍存在+可通过制度自我完善解决；C“性质一样”错","stem":"1957年2月，毛泽东作了《关于正确处理人民内部矛盾的问题》的讲话，系统论述了社会主义社会矛盾的理论。毛泽东指出（ ）。"},{"n":73,"a":"ABCD","mod":"邓小平理论·市场经济","pt":"邓小平理论：精髓、第二次飞跃、基本问题、开篇之作——全对","stem":"关于邓小平理论，下列说法正确的有（ ）。"},{"n":74,"a":"ABCD","mod":"邓小平理论·市场经济","pt":"社会主义市场经济：无制度属性、资源配置方式、可与计划结合、可与公有制结合——全对","stem":"关于社会主义市场经济，下面说法正确的有（ ）。"},{"n":75,"a":"BCD","mod":"新时代·中国梦·初级阶段","pt":"新时代意义：三个“意味着”（B/C/D）；A“强国即将实现”错","stem":"中国特色社会主义进入新时代，具有重大意义。它是（ ）。"},{"n":76,"a":"BCD","mod":"军队·统战·一国两制·外交","pt":"“一国两制”：一个中国前提、两制并存、高度自治（B/C/D）","stem":"“一国两制”方针政策的基本内容有（ ）。"},{"n":77,"a":"BC","mod":"总论·理论成果","pt":"“两个结合”：同中国具体实际相结合、同中华优秀传统文化相结合（B/C）","stem":"坚持和发展马克思主义，必须（ ）。"},{"n":78,"a":"ABCD","mod":"习近平新时代思想","pt":"“四个全面”：全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党","stem":"“四个全面”战略布局包括（ ）。"},{"n":79,"a":"AD","mod":"总论·理论成果","pt":"马克思主义是认识世界、改造世界的强大思想武器（A/D）","stem":"马克思主义是我们（ ）的强大思想武器。"},{"n":80,"a":"AD","mod":"初步探索","pt":"改造完成后基本矛盾＝生产力与生产关系、经济基础与上层建筑（A/D）","stem":"社会主义改造的任务完成以后，我国社会的基本矛盾是（ ）。"},{"n":81,"a":"ABCD","mod":"社会主义改造","pt":"社会主义改造：手工业合作化、完成标志、资本主义工商业和平赎买、农业自愿互利——全对","stem":"关于我国社会主义改造，下列说法正确的有（ ）。"},{"n":82,"a":"ABCD","mod":"五位一体·核心价值观","pt":"社会主义核心价值体系基本内容：马克思主义指导思想、共同理想、民族精神时代精神、荣辱观","stem":"社会主义核心价值体系的基本内容：（ ）。"},{"n":83,"a":"AC","mod":"新民主主义革命","pt":"近代中国社会主要矛盾＝帝国主义与中华民族、封建主义与人民大众（A/C）","stem":"近代中国社会的主要矛盾有（ ）。"},{"n":84,"a":"ABCD","mod":"五位一体·核心价值观","pt":"社会主义核心价值观三层面及相互关系——全对","stem":"社会主义核心价值观的基本内容有（ ）。"},{"n":85,"a":"ABCD","mod":"习近平新时代思想","pt":"习近平新时代中国特色社会主义思想：继承发展、集体智慧、当代中国/21世纪马克思主义、时代精华——全对","stem":"习近平新时代中国特色社会主义思想是对马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观的继承和发展。（ ）是全党全国人民为实现中华民族伟大复兴而奋斗的行动指南。"},{"n":86,"a":"ABCD","mod":"新时代·中国梦·初级阶段","pt":"十五大阐述的社会主义初级阶段基本特征——四项全对","stem":"党的十五大进一步阐述了社会主义初级阶段的基本特征。下列叙述正确的有（ ）。"},{"n":87,"a":"ABCD","mod":"新民主主义革命","pt":"无产阶级实现领导权的历史经验——四项全对","stem":"新民主主义革命时期无产阶级实现领导权的历史经验包括（ ）。"},{"n":88,"a":"ACD","mod":"社会主义改造","pt":"农业社会主义改造发展阶段＝互助组、初级社、高级社（A/C/D）","stem":"农业社会主义大体上经历了（ ）发展阶段。"},{"n":89,"a":"ABCD","mod":"科学发展观","pt":"科学发展观的集中概括＝第一要义、核心立场、基本要求、根本方法——全对","stem":"科学发展观的集中概括是（ ）。"},{"n":90,"a":"ABCD","mod":"习近平新时代思想","pt":"习近平新时代中国特色社会主义思想：集体智慧、继承发展、最新成果、行动指南——全对","stem":"关于习近平新时代中国特色社会主义思想，下列说法正确的有（ ）。"},{"n":91,"a":"BC","mod":"党的建设","pt":"党必须解决好的两大历史性课题＝提高执政水平、提高拒腐防变抵御风险能力（B/C）","stem":"我们党必须解决好的两大历史性课题是（ ）。"},{"n":92,"a":"ABD","mod":"毛泽东思想","pt":"思想路线：解放思想是前提、实事求是是精髓、与时俱进是品质；“求真务实是目标”表述不当","stem":"贯彻实事求是的思想路线，（ ）。"},{"n":93,"a":"ABCD","mod":"“三个代表”","pt":"“三个代表”：回答两个问题+三句话内容——全对","stem":"关于“三个代表”重要思想，下列说法正确的有（ ）。"},{"n":94,"a":"ABCD","mod":"科学发展观","pt":"十六届三中全会：以人为本、全面、协调、可持续的发展观——全对","stem":"十六届三中全会指出：“坚持（ ）的发展观，促进经济社会和人的全面发展。”"},{"n":95,"a":"ABCD","mod":"习近平新时代思想","pt":"习近平思想：“十个明确”“十四个坚持”“十三个方面成就”及其关系——全对","stem":"下列关于习近平新时代中国特色社会主义思想主要内容的说法，正确的有（ ）。"},{"n":96,"a":"BCD","mod":"新民主主义革命","pt":"新民主主义革命三大法宝＝统一战线、武装斗争、党的建设（B/C/D）","stem":"新民主主义革命的三大法宝是（ ）。"},{"n":97,"a":"ABD","mod":"“三个代表”","pt":"“三个代表”揭示中国特色社会主义是物质文明、政治文明、精神文明的有机统一（A/B/D）","stem":"“三个代表”重要思想揭示了中国特色社会主义是（ ）的有机统一。"},{"n":98,"a":"ABCD","mod":"新民主主义革命","pt":"新民主主义革命基本特点＝世界革命一部分、无产阶级领导、社会主义前途、马克思主义指导——全对","stem":"新民主主义革命就是“新式的特殊的资产阶级民主主义革命”，它的基本特点是（ ）。"},{"n":99,"a":"BCD","mod":"新民主主义革命","pt":"新民主主义社会经济成分＝资本主义经济、个体经济、社会主义经济（B/C/D）","stem":"以下哪些属于新民主主义社会中的主要经济成分（ ）。"},{"n":100,"a":"ABCD","mod":"毛泽东思想","pt":"毛泽东思想在解放战争时期和新中国成立后的继续发展——四项全对","stem":"下列各项中，体现毛泽东思想在解放战争时期和新中国成立以后继续得到发展的有（ ）。"},{"n":101,"a":"ABCD","mod":"“三个代表”","pt":"“三个代表”重要思想主要内容——四项全对","stem":"“三个代表”重要思想的主要内容包括（ ）。"},{"n":102,"a":"AC","mod":"新时代·中国梦·初级阶段","pt":"社会主义初级阶段科学内涵两层含义＝已经是社会主义、还处在初级阶段（A/C）","stem":"社会主义初级阶段的科学内涵包括（ ）。"},{"n":103,"a":"ABCD","mod":"总论·理论成果","pt":"马克思主义中国化时代化的理论成果＝毛、邓、三、科、习——全对","stem":"马克思主义中国化、时代化的理论成果包括（ ）。"},{"n":104,"a":"ABCD","mod":"军队·统战·一国两制·外交","pt":"和平共处五项原则——四项全对","stem":"和平共处五项原则包括（ ）。"}];
+const MODS=["总论·理论成果","毛泽东思想","新民主主义革命","社会主义改造","初步探索","邓小平理论·市场经济","“三个代表”","科学发展观","习近平新时代思想","新时代·中国梦·初级阶段","五位一体·核心价值观","军队·统战·一国两制·外交","党的建设"];
+const MODMETA={
+  "总论·理论成果":["🧭","#5F7F86"],
+  "毛泽东思想":["🚩","#B4555C"],
+  "新民主主义革命":["🔥","#C0703E"],
+  "社会主义改造":["🏭","#A9843F"],
+  "初步探索":["🔍","#7C6E9E"],
+  "邓小平理论·市场经济":["📈","#3E7C8C"],
+  "“三个代表”":["🧬","#4F8A6B"],
+  "科学发展观":["🌱","#5E8F5A"],
+  "习近平新时代思想":["⭐","#B34E6B"],
+  "新时代·中国梦·初级阶段":["🚀","#3D7EA6"],
+  "五位一体·核心价值观":["🌈","#8A6FA8"],
+  "军队·统战·一国两制·外交":["🛡️","#5B7C99"],
+  "党的建设":["🧱","#A9584B"]
+};
+const CHEV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-7.5 10-7.5S22 12 22 12s-3.8 7.5-10 7.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+function mm(mod){return MODMETA[mod]||["📘","#5F7F86"]}
+function splitPt(p){var m=p.match(/^<b>([\s\S]*?)<\/b>\s*[：:]?\s*([\s\S]*)$/);return m?{kw:m[1],rest:m[2]}:{kw:"",rest:p}}
+function askHtml(a){return '<div class="ask"><span class="ai">💬</span><div><b>可能这样问</b><span class="txt">'+a+'</span></div></div>'}
+function ptsHtml(k){return k.pts.map(function(p,i){var o=splitPt(p);return '<div class="pt"><span class="pt-n">'+(i+1)+'</span><div class="pt-c">'+(o.kw?'<span class="pt-k">'+o.kw+'</span>':'')+'<span class="pt-t">'+o.rest+'</span></div></div>'}).join('')}
+function hookHtml(h){return '<div class="hook"><span class="hi">💡</span><div><b>记忆钩子</b> · '+h+'</div></div>'}
+
+const KEY='maogai_kp_v1';
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){state={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on')},1400)}
+
+/* ===== 考点页 ===== */
+function renderKp(){
+  var h='';
+  KPS.forEach(function(k,i){
+    var meta=mm(k.mod);
+    var chip=k.pts.map(function(p,j){var o=splitPt(p);return '<span class="kw"><i>'+(j+1)+'</i>'+(o.kw||("要点"+(j+1)))+'</span>'}).join('');
+    var qs=k.qs.map(function(n){return '<span class="qchip" data-jump="'+n+'">#'+n+'</span>'}).join('');
+    h+='<div class="kp" id="kp-'+k.id+'" style="--mc:'+meta[1]+'">'
+      +'<div class="kp-head">'
+      +'<div class="kp-emoji">'+meta[0]+'</div>'
+      +'<div class="kp-main">'
+      +'<div class="kp-title">'+k.title+'</div>'
+      +'<div class="kp-tags"><span class="tag mod">'+k.mod+'</span><span class="tag cnt">'+k.pts.length+' 个得分点</span><span class="tag st" data-st="'+k.id+'"></span></div>'
+      +'<div class="kws">'+chip+'</div>'
+      +'</div>'
+      +'<span class="chev">'+CHEV+'</span>'
+      +'</div>'
+      +'<div class="kp-body">'
+      +askHtml(k.ask)
+      +ptsHtml(k)
+      +hookHtml(k.hook)
+      +'<div class="qline"><span class="qlabel">对应原题</span>'+qs+'</div>'
+      +'</div></div>';
+  });
+  document.getElementById('kpArea').innerHTML=h;
+  document.querySelectorAll('#kpArea .kp-head').forEach(function(hd){
+    hd.onclick=function(){hd.parentNode.classList.toggle('open');syncExpandBtn()};
+  });
+  document.querySelectorAll('#kpArea .qchip').forEach(function(c){
+    c.onclick=function(ev){ev.stopPropagation();goLook(c.getAttribute('data-jump'))};
+  });
+}
+function goLook(n){
+  switchTab('look');
+  showMod('all');
+  var el=document.getElementById('lrow-'+n);
+  if(el){el.classList.add('open');el.scrollIntoView({block:'center',behavior:'smooth'});
+    setTimeout(function(){el.classList.remove('open')},3200);}
+}
+var allOpen=false;
+function syncExpandBtn(){
+  var cards=document.querySelectorAll('#kpArea .kp');
+  var anyClosed=false;
+  cards.forEach(function(c){if(!c.classList.contains('open'))anyClosed=true});
+  allOpen=!anyClosed;
+  document.getElementById('expandAll').textContent=allOpen?'收起全部':'展开全部';
+}
+
+/* ===== 速查页 ===== */
+var curMod='all';
+function renderFilter(){
+  var h='<button class="fbtn on" data-m="all">全部 104</button>';
+  MODS.forEach(function(m){var meta=mm(m);h+='<button class="fbtn" data-m="'+m+'">'+meta[0]+' '+m+'</button>'});
+  document.getElementById('modFilter').innerHTML=h;
+  document.querySelectorAll('#modFilter .fbtn').forEach(function(b){
+    b.onclick=function(){showMod(b.getAttribute('data-m'))};
+  });
+}
+function showMod(m){
+  curMod=m;
+  document.querySelectorAll('#modFilter .fbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-m')===m)});
+  var h='';
+  MODS.forEach(function(mod){
+    if(m!=='all'&&mod!==m)return;
+    var rows=LOOKUP.filter(function(x){return x.mod===mod});
+    if(!rows.length)return;
+    var meta=mm(mod);
+    h+='<div class="mgroup" style="--mc:'+meta[1]+'"><div class="mhead"><span class="me">'+meta[0]+'</span><b>'+mod+'</b><i>'+rows.length+' 题</i></div>';
+    rows.forEach(function(x){
+      h+='<div class="lrow" id="lrow-'+x.n+'" data-n="'+x.n+'" style="--mc:'+meta[1]+'">'
+        +'<div class="ltop"><span class="lno">#'+x.n+'</span><span class="lans">'+x.a+'</span><div class="lpt">'+x.pt+'</div></div>'
+        +'<div class="lstem"><b>原题：</b>'+x.stem+'</div></div>';
+    });
+    h+='</div>';
+  });
+  document.getElementById('lookArea').innerHTML=h;
+  document.querySelectorAll('#lookArea .lrow').forEach(function(r){
+    r.onclick=function(){r.classList.toggle('open')};
+  });
+}
+
+/* ===== 自测页 ===== */
+function renderQuiz(){
+  var h='';
+  KPS.forEach(function(k,i){
+    var done=state[k.id];
+    var meta=mm(k.mod);
+    h+='<div class="quiz" id="q-'+k.id+'" style="--mc:'+meta[1]+'">'
+      +'<div class="kp-head" style="cursor:default">'
+      +'<div class="kp-emoji">'+meta[0]+'</div>'
+      +'<div class="kp-main"><div class="kp-title">'+k.title+'</div>'
+      +'<div class="kp-tags"><span class="tag mod">'+k.mod+'</span><span class="tag cnt">'+k.pts.length+' 点</span></div></div></div>'
+      +askHtml(k.ask)
+      +'<button class="reveal" data-id="'+k.id+'">'+EYE+'<span>看答案要点（'+k.pts.length+' 点）</span></button>'
+      +'<div class="hidden-pts" id="h-'+k.id+'">'+ptsHtml(k)+hookHtml(k.hook)+'</div>'
+      +'<div class="mark">'
+      +'<button class="ok'+(done==='ok'?' on':'')+'" data-id="'+k.id+'" data-v="ok">✅ 背熟了</button>'
+      +'<button class="no'+(done==='no'?' on':'')+'" data-id="'+k.id+'" data-v="no">🌱 还没</button>'
+      +'</div></div>';
+  });
+  document.getElementById('quizArea').innerHTML=h;
+  document.querySelectorAll('.reveal').forEach(function(b){
+    b.onclick=function(){
+      var box=document.getElementById('h-'+b.getAttribute('data-id'));
+      var open=box.classList.toggle('show');
+      b.querySelector('span').textContent=open?'收起答案要点':'看答案要点（'+box.querySelectorAll('.pt').length+' 点）';
+    };
+  });
+  document.querySelectorAll('.mark button').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-id');
+      var v=b.getAttribute('data-v');
+      state[id]=v;save();
+      document.querySelectorAll('.mark button[data-id="'+id+'"]').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      updateHero();syncStatus();
+      toast(v==='ok'?'记下了：背熟':'标记：还要再看');
+    };
+  });
+}
+function updateHero(){
+  var ok=KPS.filter(function(k){return state[k.id]==='ok'}).length;
+  document.getElementById('heroNum').textContent=ok+' / '+KPS.length;
+  document.getElementById('heroFill').style.width=(ok/KPS.length*100)+'%';
+  document.getElementById('heroStep').textContent='已背熟 '+ok+' · 考点 '+KPS.length;
+}
+function syncStatus(){
+  document.querySelectorAll('.tag.st').forEach(function(el){
+    var id=el.getAttribute('data-st');var v=state[id];
+    el.className='tag st'+(v?' '+v:'');
+    el.textContent=v==='ok'?'✓ 已背熟':(v==='no'?'· 还要再看':'');
+  });
+}
+
+/* ===== 切换 ===== */
+function switchTab(v){
+  document.querySelectorAll('.view').forEach(function(el){el.classList.remove('active')});
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)});
+  document.getElementById('v-'+v).classList.add('active');
+  document.querySelector('.main').scrollTop=0;
+}
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){switchTab(b.getAttribute('data-v'))}});
+document.getElementById('expandAll').onclick=function(){
+  allOpen=!allOpen;
+  document.querySelectorAll('#kpArea .kp').forEach(function(c){c.classList.toggle('open',allOpen)});
+  this.textContent=allOpen?'收起全部':'展开全部';
+};
+
+renderKp();renderFilter();showMod('all');renderQuiz();updateHero();syncStatus();syncExpandBtn();
+</script>
+</body>
+</html>
