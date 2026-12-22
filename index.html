@@ -73,8 +73,7 @@ body{
 .lgchip{display:inline-flex;align-items:center;gap:.22rem;font-size:.78rem;font-weight:800;line-height:1.2;padding:.26rem .55rem;border-radius:99px;background:color-mix(in srgb,var(--tc) 12%,#fff);color:color-mix(in srgb,var(--tc) 80%,var(--ink));border:1px solid color-mix(in srgb,var(--tc) 24%,#fff);white-space:nowrap}
 
 /* ===== 考点卡 ===== */
-.kp{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:.9rem .9rem .9rem 1rem;box-shadow:var(--soft);margin-bottom:.7rem;overflow:hidden}
-.kp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.5px;background:var(--mc);opacity:.85}
+.kp{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:.9rem;box-shadow:var(--soft);margin-bottom:.7rem;overflow:hidden}
 .kp-head{display:flex;align-items:flex-start;gap:.55rem;cursor:pointer;user-select:none}
 .kp-emoji{flex-shrink:0;width:2.45rem;height:2.45rem;border-radius:12px;display:grid;place-items:center;font-size:1.28rem;line-height:1;background:color-mix(in srgb,var(--mc) 11%,#fff);border:1px solid color-mix(in srgb,var(--mc) 18%,#fff)}
 .kp-main{flex:1;min-width:0}
@@ -139,17 +138,19 @@ body{
 .mhead .me{font-size:1rem;line-height:1}
 .mhead b{font-size:.92rem;font-weight:800;color:var(--ink)}
 .mhead i{font-style:normal;font-family:var(--mono);font-size:.74rem;color:var(--ink-2);opacity:.75;margin-left:auto}
-.lrow{position:relative;background:var(--card);border:1px solid var(--rule);border-left:3.5px solid var(--mc);border-radius:11px;padding:.64rem .68rem;box-shadow:var(--soft);margin-bottom:.44rem;cursor:pointer}
+.lrow{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:11px;padding:.64rem .68rem;box-shadow:var(--soft);margin-bottom:.44rem;cursor:pointer}
 .lrow .ltop{display:flex;align-items:flex-start;gap:.45rem}
 .lno{font-family:var(--mono);font-size:.78rem;font-weight:800;color:var(--ink-2);opacity:.75;flex-shrink:0;width:2.1rem;padding-top:.16rem}
 .lans{font-family:var(--mono);font-size:.8rem;font-weight:800;color:#fff;background:color-mix(in srgb,var(--mc) 72%,var(--ink));border-radius:6px;padding:.2rem .42rem;flex-shrink:0;line-height:1.25}
 .lpt{font-size:.9rem;line-height:1.6;color:var(--ink);flex:1;min-width:0}
 .lstem{display:none;font-size:.84rem;line-height:1.65;color:var(--ink-2);margin-top:.48rem;border-top:1px dashed var(--rule);padding-top:.48rem}
 .lrow.open .lstem{display:block}
+.lrow.hit{background:linear-gradient(180deg,#FFFDF4,color-mix(in srgb,var(--ac-deep) 8%,#fff));border-color:color-mix(in srgb,var(--ac-deep) 58%,var(--rule));box-shadow:0 0 0 3px color-mix(in srgb,var(--ac-deep) 22%,transparent),0 8px 18px color-mix(in srgb,var(--ac-deep) 16%,transparent);animation:hitIn .5s ease-out}
+.lrow.hit::after{content:"📍 已定位";position:absolute;top:-9px;right:9px;font-size:.68rem;font-weight:800;line-height:1.2;color:#fff;background:var(--ac-deep);border-radius:99px;padding:.14rem .5rem;box-shadow:0 2px 6px color-mix(in srgb,var(--ac-deep) 35%,transparent)}
+@keyframes hitIn{0%{transform:scale(.97);box-shadow:0 0 0 0 color-mix(in srgb,var(--ac-deep) 45%,transparent)}60%{transform:scale(1.012)}100%{transform:scale(1)}}
 
 /* ===== 自测页 ===== */
-.quiz{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:.9rem .9rem .86rem 1rem;box-shadow:var(--soft);margin-bottom:.7rem;overflow:hidden}
-.quiz::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.5px;background:var(--mc);opacity:.85}
+.quiz{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:.9rem .9rem .86rem;box-shadow:var(--soft);margin-bottom:.7rem;overflow:hidden}
 .quiz .ask{margin:.55rem 0 .58rem}
 .hidden-pts{display:none;margin-bottom:.55rem}
 .hidden-pts.show{display:block}
@@ -431,8 +432,11 @@ function goLook(n){
   mainEl.scrollTop=0;
   showMod('all');
   var el=document.getElementById('lrow-'+n);
-  if(el){el.classList.add('open');el.scrollIntoView({block:'center',behavior:'smooth'});
-    setTimeout(function(){el.classList.remove('open')},3200);}
+  if(!el)return;
+  el.classList.add('open','hit');
+  el.scrollIntoView({block:'center',behavior:'auto'});
+  requestAnimationFrame(function(){el.scrollIntoView({block:'center',behavior:'auto'})});
+  toast('📍 已定位到原题 #'+n);
 }
 var allOpen=false;
 function syncExpandBtn(){
